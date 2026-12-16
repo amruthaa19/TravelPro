@@ -177,27 +177,39 @@ def load_dataset_if_empty(conn: sqlite3.Connection):
     return len(records)
 
 
+
 def ensure_default_admin(conn: sqlite3.Connection):
-    """Creates the default admin account only if NO admin exists yet.
-    Never modifies or deletes existing users."""
+    """Creates an admin only when secure credentials are configured."""
     from utils.helpers import hash_password
-    from config import (DEFAULT_ADMIN_USERNAME, DEFAULT_ADMIN_PASSWORD,
-                        DEFAULT_ADMIN_EMAIL)
+
+    username = os.getenv("TRAVELPRO_ADMIN_USERNAME")
+    password = os.getenv("TRAVELPRO_ADMIN_PASSWORD")
+    email = os.getenv("TRAVELPRO_ADMIN_EMAIL")
+
+    # Do not create an admin with hardcoded or default credentials.
+    if not username or not password or not email:
+        return
+
     cur = conn.cursor()
+
     cur.execute("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1;")
     if cur.fetchone():
         return
-    cur.execute("SELECT 1 FROM users WHERE username = ? OR email = ?;",
-                (DEFAULT_ADMIN_USERNAME, DEFAULT_ADMIN_EMAIL))
+
+    cur.execute(
+        "SELECT 1 FROM users WHERE username = ? OR email = ?;",
+        (username, email)
+    )
     if cur.fetchone():
-        return  # name taken by a normal user; use create_admin.py instead
+        return
+
     cur.execute(
         "INSERT INTO users (full_name, username, email, password_hash, role) "
         "VALUES (?, ?, ?, ?, 'admin');",
-        ("Administrator", DEFAULT_ADMIN_USERNAME, DEFAULT_ADMIN_EMAIL,
-         hash_password(DEFAULT_ADMIN_PASSWORD)),
+        ("Administrator", username, email, hash_password(password)),
     )
     conn.commit()
+
 
 
 def initialize_database(verbose: bool = True) -> int:

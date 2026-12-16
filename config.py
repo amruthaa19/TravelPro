@@ -70,9 +70,7 @@ DL_RETRAIN_EVERY = 10
 
 # Default admin account created on first run if no admin exists yet.
 # CHANGE THE PASSWORD from Profile > Change Password after first login.
-DEFAULT_ADMIN_USERNAME = "admin"
-DEFAULT_ADMIN_PASSWORD = "Admin@123"
-DEFAULT_ADMIN_EMAIL = "admin@travelpro.local"
+
 
 # ---------------------------------------------------------------------------
 # THEME - Modern lavender / purple premium travel theme
